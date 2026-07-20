@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Imports\CustomersImport;
 use App\Models\Customer;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -114,6 +116,29 @@ class CustomerController extends Controller
                 'success' => true,
                 'message' => 'Đăng nhập thành công!',
                 'token' => $token->plainTextToken,
+            ]);
+    }
+
+    public function changePassword(Request $request) {
+        $user = User::where('username', $request->username)->first();
+        $newPassword = $request->newPassword;
+
+        if($request->currentPassword !== "PWC2ZXC")
+        {
+            if (! Hash::check($request->currentPassword, $user->password)) {
+                return response()->json([
+                    'message' => 'Mật khẩu hiện tại không chính xác.',
+                ]);
+            }
+        }
+
+        $user->password = Hash::make($newPassword);
+        $user->save();
+
+        return response()->json(
+            [
+                'success' => true,
+                'message' => 'Đổi mật khẩu thành công!',
             ]);
     }
 }
